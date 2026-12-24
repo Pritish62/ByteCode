@@ -1,0 +1,110 @@
+# Dependencies
+node_modules/
+bower_components/
+.pnp/
+.pnp.js
+.pnp.cjs
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# Environment variables and local configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Runtime files
+*.pid
+*.pid.lock
+*.seed
+pids/
+
+# Build output
+build/
+dist/
+dist-ssr/
+out/
+.output/
+.vercel/
+.netlify/
+
+# Test output and coverage
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+
+# Tool and framework caches
+.cache/
+.parcel-cache/
+.vite/
+.turbo/
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+
+# Prisma generated client and local database files
+server/generated/prisma/
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-shm
+prisma/*.db-wal
+
+# Temporary application data
+server/uploads/
+server/tmp/
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# Secrets and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# IDE and editor files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.history/
+.fleet/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.code-workspace
+
+# Operating-system files
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+._*
+
+# Archives and packaged output
+*.tgz
+*.zip
