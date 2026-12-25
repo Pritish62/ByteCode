@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 
+import { corsOptions } from "./config/cors.js";
 import { errorHandler } from "./middlewares/error-middleware.js";
 import authRoutes from "./routes/auth.routes.js";
 import problemRoutes from "./routes/problem.routes.js";
@@ -8,13 +9,7 @@ import userRoutes from "./routes/user.routes.js";
 
 const app = express();
 
-app.use(
-    cors({
-        origin: process.env.CLIENT_URL,
-        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        credentials: true,
-    }),
-);
+app.use(cors(corsOptions));
 
 // Mount auth routes before parsers so Better Auth receives the raw request.
 app.use("/api/auth", authRoutes);

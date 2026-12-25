@@ -13,6 +13,11 @@ const attachSession = (req, session) => {
     req.session = session.session;
 };
 
+const logAuthDebug = (req) => {
+    console.log("Cookie received:", Boolean(req.headers.cookie));
+    console.log("User attached:", req.user?.id);
+};
+
 export const optionalAuth = asyncHandler(async (req, _res, next) => {
     const session = await getRequestSession(req);
 
@@ -20,16 +25,22 @@ export const optionalAuth = asyncHandler(async (req, _res, next) => {
         attachSession(req, session);
     }
 
+    logAuthDebug(req);
     return next();
 });
 
 export const requireAuth = asyncHandler(async (req, res, next) => {
     const session = await getRequestSession(req);
 
+    if (session) {
+        attachSession(req, session);
+    }
+
+    logAuthDebug(req);
+
     if (!session) {
         return res.status(401).json({ message: "Authentication required" });
     }
 
-    attachSession(req, session);
     return next();
 });

@@ -1,0 +1,4 @@
+name: session_cookie
+values:
+  - key: better-auth.session_token
+    value: ''

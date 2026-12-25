@@ -1,0 +1,4 @@
+name: cookie
+values:
+  - key: session_cookie
+    value: ''

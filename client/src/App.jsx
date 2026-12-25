@@ -1,13 +1,37 @@
+import { useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+
+import AppLayout from "./components/layout/AppLayout.jsx";
 import { authClient } from "./lib/auth-client.js";
 import DashboardPage from "./pages/dashboard.jsx";
 import LoginPage from "./pages/login.jsx";
+import CreateProblemPage from "./pages/problem/CreateProblemPage.jsx";
+import ProblemDetailPage from "./pages/problem/ProblemDetailPage.jsx";
+import ProblemsPage from "./pages/problems.jsx";
+
+const getInitialDarkMode = () => {
+  const savedTheme = localStorage.getItem("bytecode-theme");
+
+  if (savedTheme) {
+    return savedTheme === "dark";
+  }
+
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+};
 
 function App() {
   const { data: session, isPending, error } = authClient.useSession();
+  const [isDarkMode, setIsDarkMode] = useState(getInitialDarkMode);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDarkMode);
+    document.documentElement.style.colorScheme = isDarkMode ? "dark" : "light";
+    localStorage.setItem("bytecode-theme", isDarkMode ? "dark" : "light");
+  }, [isDarkMode]);
 
   if (isPending) {
     return (
-      <main className="grid min-h-screen place-items-center">
+      <main className="grid min-h-screen place-items-center bg-background">
         Loading session…
       </main>
     );
@@ -15,13 +39,35 @@ function App() {
 
   if (error) {
     return (
-      <main className="grid min-h-screen place-items-center px-6 text-center text-destructive">
+      <main className="grid min-h-screen place-items-center bg-background px-6 text-center text-destructive">
         Unable to load your session. Check that the API server is running.
       </main>
     );
   }
 
-  return session ? <DashboardPage session={session} /> : <LoginPage />;
+  if (!session) {
+    return <LoginPage />;
+  }
+
+  return (
+    <AppLayout
+      isDarkMode={isDarkMode}
+      session={session}
+      onToggleTheme={() => setIsDarkMode((isDark) => !isDark)}
+    >
+      <Routes>
+        <Route path="/" element={<Navigate to="/problems" replace />} />
+        <Route path="/dashboard" element={<DashboardPage session={session} />} />
+        <Route path="/problems" element={<ProblemsPage />} />
+        <Route path="/problems/create" element={<CreateProblemPage />} />
+        <Route
+          path="/problems/:id"
+          element={<ProblemDetailPage session={session} />}
+        />
+        <Route path="*" element={<Navigate to="/problems" replace />} />
+      </Routes>
+    </AppLayout>
+  );
 }
 
 export default App;
