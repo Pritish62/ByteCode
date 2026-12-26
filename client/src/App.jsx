@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import AppLayout from "./components/layout/AppLayout.jsx";
+import { Toaster } from "./components/ui/toast.jsx";
 import { authClient } from "./lib/auth-client.js";
+import CollectionPage from "./pages/collection/CollectionPage.jsx";
 import DashboardPage from "./pages/dashboard.jsx";
 import LoginPage from "./pages/login.jsx";
 import CreateProblemPage from "./pages/problem/CreateProblemPage.jsx";
@@ -55,9 +57,11 @@ function App() {
       session={session}
       onToggleTheme={() => setIsDarkMode((isDark) => !isDark)}
     >
+      <Toaster />
       <Routes>
         <Route path="/" element={<Navigate to="/problems" replace />} />
         <Route path="/dashboard" element={<DashboardPage session={session} />} />
+        <Route path="/collection" element={<CollectionPage />} />
         <Route path="/problems" element={<ProblemsPage />} />
         <Route path="/problems/create" element={<CreateProblemPage />} />
         <Route

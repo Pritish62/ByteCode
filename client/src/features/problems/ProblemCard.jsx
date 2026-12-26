@@ -1,6 +1,7 @@
 import { ArrowUpRight, Hash } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import SaveProblemButton from "../collection/SaveProblemButton.jsx";
 import DifficultyBadge from "./DifficultyBadge.jsx";
 
 const renderLabels = (labels, tone) =>
@@ -14,20 +15,29 @@ const renderLabels = (labels, tone) =>
     </span>
   ));
 
-function ProblemCard({ problem }) {
+function ProblemCard({ problem, saved }) {
   const problemId = problem._id || problem.id;
 
+  // The title link covers the whole card. The save button sits above it,
+  // because a button cannot be nested inside a link.
   return (
-    <Link
-      to={`/problems/${problemId}`}
-      className="group relative block overflow-hidden rounded-2xl border border-border/70 bg-card/80 p-5 shadow-sm backdrop-blur transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
+    <article className="group relative overflow-hidden rounded-2xl border border-border/70 bg-card/80 p-5 shadow-sm backdrop-blur transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 has-[h2_a:focus-visible]:ring-2 has-[h2_a:focus-visible]:ring-ring">
       <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-chart-2 to-transparent opacity-70" />
       <div className="flex items-start justify-between gap-3">
-        <h2 className="line-clamp-2 text-sm font-semibold leading-6 transition-colors group-hover:text-primary">
-          {problem.title}
-        </h2>
-        <DifficultyBadge difficulty={problem.difficulty} />
+        <div className="min-w-0 space-y-2">
+          <h2 className="text-sm font-semibold leading-6 transition-colors group-hover:text-primary">
+            <Link
+              to={`/problems/${problemId}`}
+              className="outline-none after:absolute after:inset-0"
+            >
+              {problem.title}
+            </Link>
+          </h2>
+          <DifficultyBadge difficulty={problem.difficulty} />
+        </div>
+        <div className="relative z-10 shrink-0">
+          <SaveProblemButton problem={problem} saved={saved} />
+        </div>
       </div>
 
       <div className="mt-4 space-y-3">
@@ -68,7 +78,7 @@ function ProblemCard({ problem }) {
         View problem
         <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
       </span>
-    </Link>
+    </article>
   );
 }
 

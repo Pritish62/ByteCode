@@ -4,6 +4,7 @@ import cors from "cors";
 import { corsOptions } from "./config/cors.js";
 import { errorHandler } from "./middlewares/error-middleware.js";
 import authRoutes from "./routes/auth.routes.js";
+import collectionRoutes from "./routes/collection.routes.js";
 import problemRoutes from "./routes/problem.routes.js";
 import userRoutes from "./routes/user.routes.js";
 
@@ -19,6 +20,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", userRoutes);
 app.use("/api/problems", problemRoutes);
+app.use("/api/collection", collectionRoutes);
 
 app.use(errorHandler);
 

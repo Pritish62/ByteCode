@@ -1,4 +1,8 @@
 import * as problemRepository from "../repositories/problem.repository.js";
+import {
+    buildVisibilityFilter,
+    canViewProblem,
+} from "../utils/problemVisibility.js";
 
 const MAX_SLUG_CREATION_ATTEMPTS = 10;
 
@@ -88,25 +92,6 @@ const buildFilters = (filters) =>
         ).map((field) => [field, normalizeFilterValue(filters[field])]),
     );
 
-const publicVisibilityFilter = {
-    isPublic: true,
-    isPublished: true,
-    status: "published",
-};
-
-const buildVisibilityFilter = (userId) => {
-    if (!userId) {
-        return publicVisibilityFilter;
-    }
-
-    return {
-        $or: [
-            publicVisibilityFilter,
-            { createdBy: String(userId) },
-        ],
-    };
-};
-
 const buildVisibleProblemFilters = (filters, userId) => {
     const requestedFilters = buildFilters(filters);
     const visibilityFilter = buildVisibilityFilter(userId);
@@ -119,12 +104,6 @@ const buildVisibleProblemFilters = (filters, userId) => {
         $and: [requestedFilters, visibilityFilter],
     };
 };
-
-const canViewProblem = (problem, userId) =>
-    isOwner(problem, userId) ||
-    (problem.isPublic === true &&
-        problem.isPublished === true &&
-        problem.status === "published");
 
 export const createProblem = async (problemData, userId) => {
     requireUserId(userId);

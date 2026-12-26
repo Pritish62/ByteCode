@@ -29,7 +29,7 @@ function ProblemFilters({
         />
       </label>
 
-      <label className="relative sm:w-48">
+      <label className="relative sm:w-56">
         <span className="sr-only">Filter by difficulty</span>
         <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <select

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, ListTodo, RefreshCw, SearchX } from "lucide-react";
 
+import { useSavedProblems } from "../features/collection/useSavedProblems.js";
 import ProblemCard from "../features/problems/ProblemCard.jsx";
 import ProblemFilters from "../features/problems/ProblemFilters.jsx";
 import ProblemTable from "../features/problems/ProblemTable.jsx";
@@ -31,6 +32,7 @@ function ProblemsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryKey, setRetryKey] = useState(0);
+  const saved = useSavedProblems();
 
   useEffect(() => {
     let isCurrentRequest = true;
@@ -157,11 +159,15 @@ function ProblemsPage() {
         <>
           <div className="grid gap-4 md:hidden">
             {visibleProblems.map((problem) => (
-              <ProblemCard key={problem._id || problem.id} problem={problem} />
+              <ProblemCard
+                key={problem._id || problem.id}
+                problem={problem}
+                saved={saved}
+              />
             ))}
           </div>
           <div className="hidden md:block">
-            <ProblemTable problems={visibleProblems} />
+            <ProblemTable problems={visibleProblems} saved={saved} />
           </div>
         </>
       )}

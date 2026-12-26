@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import SaveProblemButton from "../collection/SaveProblemButton.jsx";
 import DifficultyBadge from "./DifficultyBadge.jsx";
 
 const LabelList = ({ labels, emptyLabel }) => (
@@ -20,7 +21,7 @@ const LabelList = ({ labels, emptyLabel }) => (
   </div>
 );
 
-function ProblemTable({ problems }) {
+function ProblemTable({ problems, saved }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border/70 bg-card/80 shadow-sm backdrop-blur">
       <div className="overflow-x-auto">
@@ -31,7 +32,7 @@ function ProblemTable({ problems }) {
               <th className="px-5 py-3 font-semibold">Difficulty</th>
               <th className="px-5 py-3 font-semibold">Tags</th>
               <th className="px-5 py-3 font-semibold">Topics</th>
-              <th className="w-12 px-5 py-3" aria-label="Open problem" />
+              <th className="w-px px-5 py-3" aria-label="Actions" />
             </tr>
           </thead>
           <tbody>
@@ -60,14 +61,20 @@ function ProblemTable({ problems }) {
                   <td className="px-5 py-4">
                     <LabelList labels={problem.topics} emptyLabel="No topics" />
                   </td>
-                  <td className="px-5 py-4">
-                    <Link
-                      to={`/problems/${problemId}`}
-                      className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-all hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      aria-label={`Open ${problem.title}`}
-                    >
-                      <ArrowUpRight className="size-4" />
-                    </Link>
+                  <td className="px-5 py-4 whitespace-nowrap">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <Link
+                        to={`/problems/${problemId}`}
+                        className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-all hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-label={`Open ${problem.title}`}
+                      >
+                        <ArrowUpRight className="size-4" />
+                      </Link>
+                      {/* Fixed width, so the arrows line up whether or not it says "Saved". */}
+                      <div className="flex w-21 justify-end">
+                        <SaveProblemButton problem={problem} saved={saved} />
+                      </div>
+                    </div>
                   </td>
                 </tr>
               );

@@ -11,7 +11,7 @@ import { Link, useLocation } from "react-router-dom";
 
 const navigationItems = [
   { label: "Problems", icon: ListTodo, path: "/problems" },
-  { label: "My Collection", icon: Bookmark },
+  { label: "My Collection", icon: Bookmark, path: "/collection" },
   { label: "Playlists", icon: ListMusic },
   { label: "Create Problem", icon: CirclePlus, path: "/problems/create" },
   { label: "Profile", icon: UserRound },

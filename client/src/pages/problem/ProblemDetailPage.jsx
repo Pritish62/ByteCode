@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 
+import SaveProblemButton from "../../features/collection/SaveProblemButton.jsx";
+import { useSavedProblems } from "../../features/collection/useSavedProblems.js";
 import DifficultyBadge from "../../features/problems/DifficultyBadge.jsx";
 import {
   deleteProblem,
@@ -85,6 +87,7 @@ function ProblemDetailPage({ session }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
+  const saved = useSavedProblems();
 
   useEffect(() => {
     let isCurrentRequest = true;
@@ -431,16 +434,19 @@ function ProblemDetailPage({ session }) {
           <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card to-primary/10 p-6 shadow-xl shadow-primary/5 md:p-8">
             <div className="absolute -right-20 -top-24 size-64 rounded-full bg-primary/15 blur-3xl" />
             <div className="relative">
-              <div className="flex flex-wrap items-center gap-2">
-                <DifficultyBadge difficulty={problem.difficulty} />
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/60 px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
-                  {problem.isPublic ? (
-                    <Eye className="size-3" />
-                  ) : (
-                    <EyeOff className="size-3" />
-                  )}
-                  {problem.isPublic ? "Public" : "Private"}
-                </span>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <DifficultyBadge difficulty={problem.difficulty} />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/60 px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
+                    {problem.isPublic ? (
+                      <Eye className="size-3" />
+                    ) : (
+                      <EyeOff className="size-3" />
+                    )}
+                    {problem.isPublic ? "Public" : "Private"}
+                  </span>
+                </div>
+                <SaveProblemButton problem={problem} saved={saved} showLabel />
               </div>
               <h1 className="mt-4 text-2xl font-semibold tracking-tight md:text-4xl">
                 {problem.title}
