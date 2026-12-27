@@ -1,8 +1,8 @@
 import { ArrowUpRight, Hash } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import SaveProblemButton from "../collection/SaveProblemButton.jsx";
 import DifficultyBadge from "./DifficultyBadge.jsx";
+import SaveToCollectionButton from "./SaveToCollectionButton.jsx";
 
 const renderLabels = (labels, tone) =>
   labels?.slice(0, 3).map((label) => (
@@ -36,7 +36,7 @@ function ProblemCard({ problem, saved }) {
           <DifficultyBadge difficulty={problem.difficulty} />
         </div>
         <div className="relative z-10 shrink-0">
-          <SaveProblemButton problem={problem} saved={saved} />
+          <SaveToCollectionButton problem={problem} saved={saved} />
         </div>
       </div>
 

@@ -2,20 +2,18 @@ import { useEffect, useState } from "react";
 import {
   AlertCircle,
   ArrowLeft,
-  Eye,
-  EyeOff,
-  Hash,
   Pencil,
   RefreshCw,
-  Save,
   Trash2,
   X,
 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import SaveProblemButton from "../../features/collection/SaveProblemButton.jsx";
+import DeleteProblemDialog from "../../components/problem/DeleteProblemDialog.jsx";
+import ProblemDescription from "../../components/problem/ProblemDescription.jsx";
+import ProblemExamples from "../../components/problem/ProblemExamples.jsx";
+import ProblemForm from "../../components/problem/ProblemForm.jsx";
 import { useSavedProblems } from "../../features/collection/useSavedProblems.js";
-import DifficultyBadge from "../../features/problems/DifficultyBadge.jsx";
 import {
   deleteProblem,
   getProblem,
@@ -28,57 +26,13 @@ const getErrorMessage = (error, fallback) =>
   error.message ||
   fallback;
 
-const toEditForm = (problem) => ({
-  title: problem.title || "",
-  description: problem.description || "",
-  difficulty: problem.difficulty || "Easy",
-  tags: problem.tags?.join(", ") || "",
-  topics: problem.topics?.join(", ") || "",
-  constraints: problem.constraints?.join("\n") || "",
-  isPublic: problem.isPublic ?? true,
-});
-
-const parseCommaSeparated = (value) => [
-  ...new Set(
-    value
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean),
-  ),
-];
-
-const parseLines = (value) =>
-  value
-    .split("\n")
-    .map((item) => item.trim())
-    .filter(Boolean);
-
-const LabelGroup = ({ labels, emptyLabel }) => (
-  <div className="flex flex-wrap gap-2">
-    {labels?.length ? (
-      labels.map((label) => (
-        <span
-          key={label}
-          className="inline-flex items-center gap-1 rounded-lg border border-border/70 bg-muted/60 px-2.5 py-1.5 text-xs text-muted-foreground"
-        >
-          <Hash className="size-3" />
-          {label}
-        </span>
-      ))
-    ) : (
-      <span className="text-xs text-muted-foreground">{emptyLabel}</span>
-    )}
-  </div>
-);
-
-const inputClassName =
-  "w-full rounded-xl border border-input bg-background/75 px-3 text-sm outline-none transition-all focus:border-primary/40 focus:ring-2 focus:ring-primary/15 disabled:opacity-60";
+const getUpdateError = (error) =>
+  getErrorMessage(error, "Unable to update this problem.");
 
 function ProblemDetailPage({ session }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [problem, setProblem] = useState(null);
-  const [editForm, setEditForm] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
@@ -98,11 +52,9 @@ function ProblemDetailPage({ session }) {
 
       try {
         const response = await getProblem(id);
-        const fetchedProblem = response.data?.problem || null;
 
         if (isCurrentRequest) {
-          setProblem(fetchedProblem);
-          setEditForm(fetchedProblem ? toEditForm(fetchedProblem) : null);
+          setProblem(response.data?.problem || null);
         }
       } catch (requestError) {
         if (isCurrentRequest) {
@@ -129,51 +81,25 @@ function ProblemDetailPage({ session }) {
     Boolean(session?.user?.id) &&
     String(problem?.createdBy) === String(session.user.id);
 
-  const updateEditField = (field, value) => {
-    setEditForm((current) => ({ ...current, [field]: value }));
-  };
-
   const cancelEditing = () => {
-    setEditForm(toEditForm(problem));
     setActionError("");
     setIsEditing(false);
   };
 
-  const handleUpdate = async (event) => {
-    event.preventDefault();
+  // ProblemForm shows the error if this throws, and keeps what was typed.
+  const saveProblem = async (payload) => {
     setActionError("");
-
-    if (!editForm.title.trim() || !editForm.description.trim()) {
-      setActionError("Title and description are required.");
-      return;
-    }
-
-    const updateData = {
-      title: editForm.title.trim(),
-      description: editForm.description.trim(),
-      difficulty: editForm.difficulty,
-      tags: parseCommaSeparated(editForm.tags),
-      topics: parseCommaSeparated(editForm.topics),
-      constraints: parseLines(editForm.constraints),
-      isPublic: editForm.isPublic,
-    };
-
     setIsSaving(true);
 
     try {
-      const response = await updateProblem(id, updateData);
+      const response = await updateProblem(id, payload);
       const updatedProblem = response.data?.problem;
 
       if (updatedProblem) {
         setProblem(updatedProblem);
-        setEditForm(toEditForm(updatedProblem));
       }
 
       setIsEditing(false);
-    } catch (requestError) {
-      setActionError(
-        getErrorMessage(requestError, "Unable to update this problem."),
-      );
     } finally {
       setIsSaving(false);
     }
@@ -286,10 +212,7 @@ function ProblemDetailPage({ session }) {
       )}
 
       {isEditing ? (
-        <form
-          className="space-y-5 rounded-3xl border border-primary/20 bg-card/90 p-5 shadow-xl shadow-primary/5 backdrop-blur md:p-7"
-          onSubmit={handleUpdate}
-        >
+        <section className="@container rounded-3xl border border-primary/20 bg-card/90 p-5 shadow-xl shadow-primary/5 backdrop-blur md:p-7">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h1 className="text-lg font-semibold">Edit problem</h1>
@@ -308,261 +231,30 @@ function ProblemDetailPage({ session }) {
             </button>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_12rem]">
-            <label className="text-xs font-medium">
-              Title
-              <input
-                className={`${inputClassName} mt-2 h-11`}
-                maxLength={200}
-                required
-                disabled={isSaving}
-                value={editForm.title}
-                onChange={(event) =>
-                  updateEditField("title", event.target.value)
-                }
-              />
-            </label>
-            <label className="text-xs font-medium">
-              Difficulty
-              <select
-                className={`${inputClassName} mt-2 h-11`}
-                disabled={isSaving}
-                value={editForm.difficulty}
-                onChange={(event) =>
-                  updateEditField("difficulty", event.target.value)
-                }
-              >
-                <option value="Easy">Easy</option>
-                <option value="Medium">Medium</option>
-                <option value="Hard">Hard</option>
-              </select>
-            </label>
-          </div>
-
-          <label className="block text-xs font-medium">
-            Description
-            <textarea
-              className={`${inputClassName} mt-2 min-h-44 resize-y py-3 leading-6`}
-              required
-              disabled={isSaving}
-              value={editForm.description}
-              onChange={(event) =>
-                updateEditField("description", event.target.value)
-              }
-            />
-          </label>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <label className="text-xs font-medium">
-              Tags
-              <input
-                className={`${inputClassName} mt-2 h-11`}
-                placeholder="array, hash-map"
-                disabled={isSaving}
-                value={editForm.tags}
-                onChange={(event) =>
-                  updateEditField("tags", event.target.value)
-                }
-              />
-            </label>
-            <label className="text-xs font-medium">
-              Topics
-              <input
-                className={`${inputClassName} mt-2 h-11`}
-                placeholder="Data Structures, Algorithms"
-                disabled={isSaving}
-                value={editForm.topics}
-                onChange={(event) =>
-                  updateEditField("topics", event.target.value)
-                }
-              />
-            </label>
-          </div>
-
-          <label className="block text-xs font-medium">
-            Constraints
-            <textarea
-              className={`${inputClassName} mt-2 min-h-28 resize-y py-3 leading-6`}
-              placeholder="One constraint per line"
-              disabled={isSaving}
-              value={editForm.constraints}
-              onChange={(event) =>
-                updateEditField("constraints", event.target.value)
-              }
-            />
-          </label>
-
-          <label className="flex items-center justify-between gap-4 rounded-2xl border border-border/70 bg-muted/25 p-4">
-            <span>
-              <span className="block text-sm font-medium">Public visibility</span>
-              <span className="mt-1 block text-xs text-muted-foreground">
-                Public problems become visible to others after publishing.
-              </span>
-            </span>
-            <input
-              type="checkbox"
-              className="size-4 accent-primary"
-              checked={editForm.isPublic}
-              disabled={isSaving}
-              onChange={(event) =>
-                updateEditField("isPublic", event.target.checked)
-              }
-            />
-          </label>
-
-          <div className="flex justify-end gap-2 border-t border-border/70 pt-5">
-            <button
-              type="button"
-              className="inline-flex h-10 items-center rounded-xl border px-4 text-xs font-medium hover:bg-muted"
-              disabled={isSaving}
-              onClick={cancelEditing}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-chart-2 px-5 text-xs font-semibold text-primary-foreground shadow-lg shadow-primary/20 disabled:opacity-60"
-              disabled={isSaving}
-            >
-              <Save className="size-4" />
-              {isSaving ? "Saving…" : "Save changes"}
-            </button>
-          </div>
-        </form>
+          <ProblemForm
+            problem={problem}
+            submitLabel="Save changes"
+            submittingLabel="Saving…"
+            visibilityHint="Public problems become visible to others after publishing."
+            getErrorMessage={getUpdateError}
+            onSubmit={saveProblem}
+            onCancel={cancelEditing}
+          />
+        </section>
       ) : (
         <>
-          <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card to-primary/10 p-6 shadow-xl shadow-primary/5 md:p-8">
-            <div className="absolute -right-20 -top-24 size-64 rounded-full bg-primary/15 blur-3xl" />
-            <div className="relative">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <DifficultyBadge difficulty={problem.difficulty} />
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/60 px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
-                    {problem.isPublic ? (
-                      <Eye className="size-3" />
-                    ) : (
-                      <EyeOff className="size-3" />
-                    )}
-                    {problem.isPublic ? "Public" : "Private"}
-                  </span>
-                </div>
-                <SaveProblemButton problem={problem} saved={saved} showLabel />
-              </div>
-              <h1 className="mt-4 text-2xl font-semibold tracking-tight md:text-4xl">
-                {problem.title}
-              </h1>
-              <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
-                {problem.description}
-              </p>
-            </div>
-          </header>
-
-          <div className="grid gap-5 md:grid-cols-2">
-            <section className="rounded-2xl border border-border/70 bg-card/80 p-5 shadow-sm backdrop-blur">
-              <h2 className="text-sm font-semibold">Tags</h2>
-              <div className="mt-3">
-                <LabelGroup labels={problem.tags} emptyLabel="No tags" />
-              </div>
-            </section>
-            <section className="rounded-2xl border border-border/70 bg-card/80 p-5 shadow-sm backdrop-blur">
-              <h2 className="text-sm font-semibold">Topics</h2>
-              <div className="mt-3">
-                <LabelGroup labels={problem.topics} emptyLabel="No topics" />
-              </div>
-            </section>
-          </div>
-
-          <section className="rounded-2xl border border-border/70 bg-card/80 p-5 shadow-sm backdrop-blur">
-            <h2 className="text-sm font-semibold">Constraints</h2>
-            {problem.constraints?.length ? (
-              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-                {problem.constraints.map((constraint) => (
-                  <li key={constraint} className="flex gap-2">
-                    <span className="text-primary">•</span>
-                    {constraint}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-3 text-xs text-muted-foreground">
-                No constraints provided.
-              </p>
-            )}
-          </section>
-
-          <section className="rounded-2xl border border-border/70 bg-card/80 p-5 shadow-sm backdrop-blur">
-            <h2 className="text-sm font-semibold">Examples</h2>
-            {problem.sampleTestCases?.length ? (
-              <div className="mt-4 space-y-4">
-                {problem.sampleTestCases.map((testCase, index) => (
-                  <div
-                    key={testCase._id || `${testCase.input}-${index}`}
-                    className="rounded-xl border border-border/70 bg-muted/30 p-4"
-                  >
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Example {index + 1}
-                    </p>
-                    <pre className="mt-3 overflow-x-auto whitespace-pre-wrap text-xs leading-6">
-                      Input: {testCase.input}{"\n"}
-                      Expected output: {testCase.expectedOutput}
-                    </pre>
-                    {testCase.explanation && (
-                      <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                        {testCase.explanation}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-3 text-xs text-muted-foreground">
-                No examples provided.
-              </p>
-            )}
-          </section>
+          <ProblemDescription problem={problem} saved={saved} />
+          <ProblemExamples examples={problem.sampleTestCases} />
         </>
       )}
 
-      {showDeleteConfirm && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-foreground/25 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-problem-title"
-        >
-          <div className="w-full max-w-md rounded-3xl border border-border/70 bg-popover p-6 text-popover-foreground shadow-2xl">
-            <span className="grid size-11 place-items-center rounded-2xl bg-destructive/10 text-destructive">
-              <Trash2 className="size-5" />
-            </span>
-            <h2 id="delete-problem-title" className="mt-4 text-lg font-semibold">
-              Delete this problem?
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              This permanently removes “{problem.title}”. This action cannot be
-              undone.
-            </p>
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                type="button"
-                className="inline-flex h-10 items-center rounded-xl border px-4 text-xs font-medium hover:bg-muted"
-                disabled={isDeleting}
-                onClick={() => setShowDeleteConfirm(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-destructive px-4 text-xs font-semibold text-white disabled:opacity-60"
-                disabled={isDeleting}
-                onClick={handleDelete}
-              >
-                <Trash2 className="size-3.5" />
-                {isDeleting ? "Deleting…" : "Delete permanently"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <DeleteProblemDialog
+        open={showDeleteConfirm}
+        title={problem.title}
+        isDeleting={isDeleting}
+        onCancel={() => setShowDeleteConfirm(false)}
+        onConfirm={handleDelete}
+      />
     </article>
   );
 }

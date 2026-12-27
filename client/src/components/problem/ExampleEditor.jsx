@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 
-import { Button } from "../../components/ui/button.jsx";
-import { Textarea } from "../../components/ui/textarea.jsx";
+import { Button } from "../ui/button.jsx";
+import { Textarea } from "../ui/textarea.jsx";
 
 function Cell({ id, label, ...props }) {
   return (

@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import DifficultyBadge from "../problems/DifficultyBadge.jsx";
+import DifficultyBadge from "../../components/problem/DifficultyBadge.jsx";
 import NotesEditor from "./NotesEditor.jsx";
 import RemoveEntryButton from "./RemoveEntryButton.jsx";
 import StatusSelect from "./StatusSelect.jsx";

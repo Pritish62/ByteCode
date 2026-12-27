@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, ListTodo, RefreshCw, SearchX } from "lucide-react";
 
+import ProblemFilters from "../components/problem/ProblemFilters.jsx";
+import ProblemList from "../components/problem/ProblemList.jsx";
+import ProblemSearch from "../components/problem/ProblemSearch.jsx";
 import { useSavedProblems } from "../features/collection/useSavedProblems.js";
-import ProblemCard from "../features/problems/ProblemCard.jsx";
-import ProblemFilters from "../features/problems/ProblemFilters.jsx";
-import ProblemTable from "../features/problems/ProblemTable.jsx";
+import { collectLabels, filterProblems } from "../features/problems/filters.js";
 import { listProblems } from "../services/problem.api.js";
 
 const getErrorMessage = (error) =>
@@ -29,6 +30,8 @@ function ProblemsPage() {
   const [problems, setProblems] = useState([]);
   const [search, setSearch] = useState("");
   const [difficulty, setDifficulty] = useState("All");
+  const [tag, setTag] = useState("");
+  const [topic, setTopic] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryKey, setRetryKey] = useState(0);
@@ -67,19 +70,27 @@ function ProblemsPage() {
     };
   }, [difficulty, retryKey]);
 
-  const visibleProblems = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
+  const visibleProblems = useMemo(
+    () => filterProblems(problems, { search, tag, topic }),
+    [problems, search, tag, topic],
+  );
+  const tagOptions = useMemo(
+    () => collectLabels(problems, "tags", tag),
+    [problems, tag],
+  );
+  const topicOptions = useMemo(
+    () => collectLabels(problems, "topics", topic),
+    [problems, topic],
+  );
 
-    if (!normalizedSearch) {
-      return problems;
-    }
+  const hasActiveFilters = Boolean(search || difficulty !== "All" || tag || topic);
 
-    return problems.filter((problem) =>
-      problem.title?.toLowerCase().includes(normalizedSearch),
-    );
-  }, [problems, search]);
-
-  const hasActiveFilters = search || difficulty !== "All";
+  const clearFilters = () => {
+    setSearch("");
+    setDifficulty("All");
+    setTag("");
+    setTopic("");
+  };
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
@@ -112,10 +123,18 @@ function ProblemsPage() {
 
       <ProblemFilters
         difficulty={difficulty}
-        search={search}
+        tag={tag}
+        topic={topic}
+        tagOptions={tagOptions}
+        topicOptions={topicOptions}
         onDifficultyChange={setDifficulty}
-        onSearchChange={setSearch}
-      />
+        onTagChange={setTag}
+        onTopicChange={setTopic}
+        canClear={hasActiveFilters}
+        onClear={clearFilters}
+      >
+        <ProblemSearch value={search} onChange={setSearch} />
+      </ProblemFilters>
 
       {isLoading ? (
         <ProblemListSkeleton />
@@ -150,26 +169,13 @@ function ProblemsPage() {
             </h2>
             <p className="mt-2 text-xs text-muted-foreground">
               {hasActiveFilters
-                ? "Try changing your search or difficulty filter."
+                ? "Try changing your search or filters."
                 : "Published problems will appear here when they are available."}
             </p>
           </div>
         </section>
       ) : (
-        <>
-          <div className="grid gap-4 md:hidden">
-            {visibleProblems.map((problem) => (
-              <ProblemCard
-                key={problem._id || problem.id}
-                problem={problem}
-                saved={saved}
-              />
-            ))}
-          </div>
-          <div className="hidden md:block">
-            <ProblemTable problems={visibleProblems} saved={saved} />
-          </div>
-        </>
+        <ProblemList problems={visibleProblems} saved={saved} />
       )}
     </div>
   );

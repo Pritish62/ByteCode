@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AlertCircle, ArrowLeft, Hash, RefreshCw } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import DifficultyBadge from "../features/problems/DifficultyBadge.jsx";
+import DifficultyBadge from "../components/problem/DifficultyBadge.jsx";
 import { getProblem } from "../services/problem.api.js";
 
 const getErrorMessage = (error) =>

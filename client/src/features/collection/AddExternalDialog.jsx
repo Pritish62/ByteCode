@@ -15,7 +15,7 @@ import {
 } from "../../components/ui/native-select.jsx";
 import { Textarea } from "../../components/ui/textarea.jsx";
 import { createCollection } from "../../services/collection.api.js";
-import TagInput from "../problems/TagInput.jsx";
+import TagInput from "../../components/problem/TagInput.jsx";
 import { addTags } from "../problems/tags.js";
 import { DIFFICULTIES, PRACTICE_STATUSES } from "./entries.js";
 

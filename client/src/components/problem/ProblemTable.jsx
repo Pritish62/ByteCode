@@ -1,8 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import SaveProblemButton from "../collection/SaveProblemButton.jsx";
 import DifficultyBadge from "./DifficultyBadge.jsx";
+import SaveToCollectionButton from "./SaveToCollectionButton.jsx";
 
 const LabelList = ({ labels, emptyLabel }) => (
   <div className="flex max-w-sm flex-wrap gap-1.5">
@@ -72,7 +72,7 @@ function ProblemTable({ problems, saved }) {
                       </Link>
                       {/* Fixed width, so the arrows line up whether or not it says "Saved". */}
                       <div className="flex w-21 justify-end">
-                        <SaveProblemButton problem={problem} saved={saved} />
+                        <SaveToCollectionButton problem={problem} saved={saved} />
                       </div>
                     </div>
                   </td>

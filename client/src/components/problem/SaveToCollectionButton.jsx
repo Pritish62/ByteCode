@@ -1,9 +1,9 @@
 import { Bookmark, BookmarkCheck, LoaderCircle } from "lucide-react";
 
-import { Button } from "../../components/ui/button.jsx";
+import { Button } from "../ui/button.jsx";
 
 // Icon only until saved, unless showLabel is set. `saved` comes from useSavedProblems().
-function SaveProblemButton({ problem, saved, showLabel = false }) {
+function SaveToCollectionButton({ problem, saved, showLabel = false }) {
   const isSaved = saved.isSaved(problem._id);
   const isSaving = saved.isSaving(problem._id);
   const Icon = isSaving ? LoaderCircle : isSaved ? BookmarkCheck : Bookmark;
@@ -31,4 +31,4 @@ function SaveProblemButton({ problem, saved, showLabel = false }) {
   );
 }
 
-export default SaveProblemButton;
+export default SaveToCollectionButton;

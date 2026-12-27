@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 
-import { addTags } from "./tags.js";
+import { addTags } from "../../features/problems/tags.js";
 
 // Enter or comma adds a tag; Backspace in an empty field removes the last one.
 // The parent owns the unfinished text (draft) so it is never lost on submit.

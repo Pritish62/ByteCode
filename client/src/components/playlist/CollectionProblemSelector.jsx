@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import DifficultyBadge from "../../features/problems/DifficultyBadge.jsx";
+import DifficultyBadge from "../problem/DifficultyBadge.jsx";
 import { Button } from "../ui/button.jsx";
 import { Input } from "../ui/input.jsx";
 import PracticeStatus from "./PracticeStatus.jsx";
