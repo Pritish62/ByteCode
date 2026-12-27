@@ -12,7 +12,7 @@ import { Link, useLocation } from "react-router-dom";
 const navigationItems = [
   { label: "Problems", icon: ListTodo, path: "/problems" },
   { label: "My Collection", icon: Bookmark, path: "/collection" },
-  { label: "Playlists", icon: ListMusic },
+  { label: "Playlists", icon: ListMusic, path: "/playlists" },
   { label: "Create Problem", icon: CirclePlus, path: "/problems/create" },
   { label: "Profile", icon: UserRound },
   { label: "Settings", icon: Settings },
@@ -71,8 +71,10 @@ function Sidebar({ isOpen, onClose }) {
               (location.pathname === "/problems" ||
                 (location.pathname.startsWith("/problems/") &&
                   location.pathname !== "/problems/create"));
+            const isPlaylistDetail =
+              path === "/playlists" && location.pathname.startsWith("/playlists/");
             const isActive = path
-              ? isProblemLibraryActive || location.pathname === path
+              ? isProblemLibraryActive || isPlaylistDetail || location.pathname === path
               : activePlaceholder === label;
             const className = `group relative flex h-10 items-center gap-3 overflow-hidden rounded-xl px-3 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring ${
               isActive

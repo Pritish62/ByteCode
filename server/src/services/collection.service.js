@@ -1,4 +1,5 @@
 import * as collectionRepository from "../repositories/collection.repository.js";
+import * as playlistRepository from "../repositories/playlist.repository.js";
 import * as problemService from "./problem.service.js";
 
 // Only these keys are copied from request data. userId is never one of them.
@@ -131,6 +132,11 @@ export const deleteCollection = async (id, userId) => {
 
     // Removes only the saved entry. The original Problem is never touched.
     const entry = await collectionRepository.deleteByIdAndUserId(id, userId);
+
+    // Playlists refer to entries by ID, so drop those references too. This runs
+    // even if nothing was deleted, so retrying a delete whose cleanup failed
+    // still finishes it.
+    await playlistRepository.removeSavedProblemFromAll(userId, id);
 
     if (!entry) {
         throw entryNotFound();

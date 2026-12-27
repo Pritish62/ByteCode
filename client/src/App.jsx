@@ -7,6 +7,8 @@ import { authClient } from "./lib/auth-client.js";
 import CollectionPage from "./pages/collection/CollectionPage.jsx";
 import DashboardPage from "./pages/dashboard.jsx";
 import LoginPage from "./pages/login.jsx";
+import PlaylistDetailPage from "./pages/playlist/PlaylistDetailPage.jsx";
+import PlaylistPage from "./pages/playlist/PlaylistPage.jsx";
 import CreateProblemPage from "./pages/problem/CreateProblemPage.jsx";
 import ProblemDetailPage from "./pages/problem/ProblemDetailPage.jsx";
 import ProblemsPage from "./pages/problems.jsx";
@@ -62,6 +64,8 @@ function App() {
         <Route path="/" element={<Navigate to="/problems" replace />} />
         <Route path="/dashboard" element={<DashboardPage session={session} />} />
         <Route path="/collection" element={<CollectionPage />} />
+        <Route path="/playlists" element={<PlaylistPage />} />
+        <Route path="/playlists/:id" element={<PlaylistDetailPage />} />
         <Route path="/problems" element={<ProblemsPage />} />
         <Route path="/problems/create" element={<CreateProblemPage />} />
         <Route
