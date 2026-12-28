@@ -1,4 +1,5 @@
 import * as problemRepository from "../repositories/problem.repository.js";
+import { verifyProblemReviewToken } from "../utils/problem-review-token.js";
 import {
     buildVisibilityFilter,
     canViewProblem,
@@ -27,6 +28,35 @@ const createServiceError = (message, statusCode, code) => {
 const requireUserId = (userId) => {
     if (!userId) {
         throw createServiceError("Authentication required", 401, "UNAUTHORIZED");
+    }
+};
+
+// A new problem needs the approval token of a passed AI review, issued to this
+// user for exactly this content. The token checks throw their own errors:
+// invalid or expired (400), another user's (403) or changed content (409).
+// Only the reviewed fields are compared, so settings such as isPublic can
+// still change after the review.
+const assertReviewApproved = (problemData, userId, reviewToken) => {
+    if (!reviewToken) {
+        throw createServiceError(
+            "Review the problem with AI before you create it.",
+            400,
+            "REVIEW_REQUIRED",
+        );
+    }
+
+    const approval = verifyProblemReviewToken(reviewToken, {
+        userId,
+        problem: problemData,
+    });
+
+    // Only passed reviews get a token now. This keeps it so if that changes.
+    if (approval.status !== "passed") {
+        throw createServiceError(
+            "The problem must pass the AI review before you can create it.",
+            403,
+            "REVIEW_NOT_PASSED",
+        );
     }
 };
 
@@ -105,8 +135,11 @@ const buildVisibleProblemFilters = (filters, userId) => {
     };
 };
 
-export const createProblem = async (problemData, userId) => {
+// `reviewToken` comes from the X-Problem-Review-Token header, never from
+// problemData.
+export const createProblem = async (problemData, userId, reviewToken) => {
     requireUserId(userId);
+    assertReviewApproved(problemData, userId, reviewToken);
 
     const {
         _id: _ignoredId,

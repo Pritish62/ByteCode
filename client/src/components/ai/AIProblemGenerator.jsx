@@ -19,6 +19,7 @@ const AIProblemGenerator = ({ onGenerated }) => {
     isGenerating,
     error,
     canGenerate,
+    cooldownSeconds,
     generate,
     editDetails,
     markUsed,
@@ -79,6 +80,7 @@ const AIProblemGenerator = ({ onGenerated }) => {
             input={input}
             canGenerate={canGenerate}
             isGenerating={isGenerating}
+            cooldownSeconds={cooldownSeconds}
             error={error}
             titleRef={titleRef}
             actionRef={actionRef}
@@ -89,6 +91,7 @@ const AIProblemGenerator = ({ onGenerated }) => {
           <GeneratorPreviewStep
             draft={draft}
             isGenerating={isGenerating}
+            cooldownSeconds={cooldownSeconds}
             error={error}
             headingRef={headingRef}
             actionRef={actionRef}

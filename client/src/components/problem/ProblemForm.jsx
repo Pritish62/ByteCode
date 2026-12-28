@@ -41,11 +41,18 @@ function FieldError({ id, message }) {
 // Don't pass the values from `onChange` back as `initialValues`: refilling on
 // every keystroke would trim spaces and drop new, empty examples while typing.
 // `onChange` receives the problem (toProblemData) whenever its content changes.
+// `onVisibilityChange` receives true for Public and false for Private, also
+// once at the start, because visibility is not part of the problem's content.
 // `onSubmit` receives the API payload and throws if saving fails;
 // `getErrorMessage` turns that error into the text shown by the submit button.
+// Without `onSubmit` the form has no submit button, for a page that saves the
+// problem itself. Without `onCancel` it has no Cancel button. `disabled` locks
+// every field, for example while such a page saves.
 function ProblemForm({
   initialValues,
   onChange,
+  onVisibilityChange,
+  disabled = false,
   submitLabel,
   submittingLabel,
   visibilityHint,
@@ -90,6 +97,14 @@ function ProblemForm({
     reportChange(problem);
   }, [form]);
 
+  const reportVisibility = useEffectEvent((isPublic) =>
+    onVisibilityChange?.(isPublic),
+  );
+
+  useEffect(() => {
+    reportVisibility(form.visibility === "public");
+  }, [form.visibility]);
+
   const updateField = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
@@ -118,7 +133,7 @@ function ProblemForm({
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (isSubmitting) return;
+    if (!onSubmit || isSubmitting) return;
 
     const found = findErrors(form);
     setErrors(Object.fromEntries(found.map(({ key, message }) => [key, message])));
@@ -156,7 +171,7 @@ function ProblemForm({
 
   return (
     <form noValidate onSubmit={handleSubmit} onKeyDown={handleFormKeyDown}>
-      <fieldset className="min-w-0" disabled={isSubmitting}>
+      <fieldset className="min-w-0" disabled={isSubmitting || disabled}>
         <div className="grid gap-x-8 gap-y-6 pt-5 @3xl:grid-cols-[minmax(0,1fr)_15rem]">
           <div className="@container min-w-0 space-y-5">
             <div>
@@ -345,25 +360,31 @@ function ProblemForm({
             />
           </aside>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
-            {submitError && (
-              <p className="mr-auto text-xs text-destructive" role="alert">
-                {submitError}
-              </p>
-            )}
-            <Button
-              type="button"
-              variant="ghost"
-              size="lg"
-              className="h-9 px-4"
-              onClick={onCancel}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" size="lg" className="h-9 px-4" title="Ctrl+Enter">
-              {isSubmitting ? submittingLabel : submitLabel}
-            </Button>
-          </div>
+          {(onSubmit || onCancel) && (
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+              {submitError && (
+                <p className="mr-auto text-xs text-destructive" role="alert">
+                  {submitError}
+                </p>
+              )}
+              {onCancel && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="lg"
+                  className="h-9 px-4"
+                  onClick={onCancel}
+                >
+                  Cancel
+                </Button>
+              )}
+              {onSubmit && (
+                <Button type="submit" size="lg" className="h-9 px-4" title="Ctrl+Enter">
+                  {isSubmitting ? submittingLabel : submitLabel}
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </fieldset>
     </form>

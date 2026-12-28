@@ -5,8 +5,14 @@ const problemPath = "/problems";
 const problemByIdPath = (id) =>
     `${problemPath}/${encodeURIComponent(id)}`;
 
-export const createProblem = async (problemData) => {
-    const response = await api.post(problemPath, problemData);
+// The approval token of a passed AI review. The server reads it from this
+// header and never from the problem data.
+const REVIEW_TOKEN_HEADER = "X-Problem-Review-Token";
+
+export const createProblem = async (problemData, reviewToken) => {
+    const response = await api.post(problemPath, problemData, {
+        headers: reviewToken ? { [REVIEW_TOKEN_HEADER]: reviewToken } : {},
+    });
     return response.data;
 };
 

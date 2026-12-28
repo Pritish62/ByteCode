@@ -1,5 +1,6 @@
-import { Sparkles } from "lucide-react";
+import { Sparkles, Timer } from "lucide-react";
 
+import { cooldownLabel } from "../../features/ai/useRateLimitCooldown.js";
 import { Button } from "../ui/button.jsx";
 import { DialogClose } from "../ui/dialog.jsx";
 import AIActionButton from "./AIActionButton.jsx";
@@ -8,10 +9,13 @@ import GeneratingState from "./GeneratingState.jsx";
 import GeneratorInputFields from "./GeneratorInputFields.jsx";
 
 // The first step: the inputs, with the Cancel and Generate Problem buttons.
+// While `cooldownSeconds` counts down after a rate limit, Generate Problem
+// waits and shows how long.
 function GeneratorInputStep({
   input,
   canGenerate,
   isGenerating,
+  cooldownSeconds,
   error,
   titleRef,
   actionRef,
@@ -41,12 +45,12 @@ function GeneratorInputStep({
           ref={actionRef}
           type="submit"
           className="h-9 px-4"
-          Icon={Sparkles}
+          Icon={cooldownSeconds > 0 ? Timer : Sparkles}
           isBusy={isGenerating}
           busyLabel="Generating…"
-          disabled={!canGenerate}
+          disabled={!canGenerate || cooldownSeconds > 0}
         >
-          Generate Problem
+          {cooldownSeconds > 0 ? cooldownLabel(cooldownSeconds) : "Generate Problem"}
         </AIActionButton>
       </AIDialogFooter>
     </form>

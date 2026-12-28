@@ -1,8 +1,16 @@
 import * as problemService from "../services/problem.service.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
+// The approval of the AI review comes in a header. The body is only problem
+// data, and createProblemSchema rejects any other key in it.
+const REVIEW_TOKEN_HEADER = "X-Problem-Review-Token";
+
 export const createProblem = asyncHandler(async (req, res) => {
-    const problem = await problemService.createProblem(req.body, req.user?.id);
+    const problem = await problemService.createProblem(
+        req.body,
+        req.user?.id,
+        req.get(REVIEW_TOKEN_HEADER),
+    );
 
     return res.status(201).json({
         success: true,

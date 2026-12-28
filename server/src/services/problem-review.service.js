@@ -6,6 +6,7 @@ import {
     buildProblemReviewUserPrompt,
     problemReviewSystemPrompt,
 } from "../utils/prompts/problem-review.prompt.js";
+import { createProblemReviewToken } from "../utils/problem-review-token.js";
 import { reviewReportSchema } from "../validators/ai-output.validator.js";
 
 // Without these, the SDK waits up to 10 minutes per attempt.
@@ -155,9 +156,15 @@ const decideStatus = ({ status, checks, issues }) => {
     return blocked ? "needs_revision" : "passed";
 };
 
-// Reviews a problem that passed reviewProblemSchema and returns the report. The
-// problem itself is not changed or saved.
-export const reviewProblem = async (problem) => {
+// Reviews a problem that passed reviewProblemSchema. Returns the report as
+// `review`, and an `approvalToken` when the review passed (otherwise null).
+// The problem itself is not changed or saved.
+export const reviewProblem = async (problem, userId) => {
+    // Checked first, so nothing is spent on OpenAI without a user to approve for.
+    if (!userId) {
+        throw createServiceError("Authentication required", 401, "UNAUTHORIZED");
+    }
+
     let response;
 
     try {
@@ -178,12 +185,20 @@ export const reviewProblem = async (problem) => {
     assertUsable(response);
 
     const report = response.output_parsed;
-
-    return {
+    const review = {
         status: decideStatus(report),
         summary: report.summary,
         checks: report.checks,
         issues: report.issues,
         recommended: report.recommended,
     };
+
+    // Only a passed review approves the problem for saving. The token ties the
+    // approval to this user and to exactly the content that was reviewed.
+    const approvalToken =
+        review.status === "passed"
+            ? createProblemReviewToken({ userId, problem, status: review.status })
+            : null;
+
+    return { review, approvalToken };
 };

@@ -13,12 +13,16 @@ export const generateProblem = asyncHandler(async (req, res) => {
     });
 });
 
-// The route validates req.body with reviewProblemSchema.
+// The route validates req.body with reviewProblemSchema. approvalToken is null
+// unless the review passed.
 export const reviewProblem = asyncHandler(async (req, res) => {
-    const report = await problemReviewService.reviewProblem(req.body);
+    const { review, approvalToken } = await problemReviewService.reviewProblem(
+        req.body,
+        req.user?.id,
+    );
 
     return res.status(200).json({
         success: true,
-        data: { report },
+        data: { review, approvalToken },
     });
 });
