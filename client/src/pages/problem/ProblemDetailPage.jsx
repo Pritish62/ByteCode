@@ -232,7 +232,7 @@ function ProblemDetailPage({ session }) {
           </div>
 
           <ProblemForm
-            problem={problem}
+            initialValues={problem}
             submitLabel="Save changes"
             submittingLabel="Saving…"
             visibilityHint="Public problems become visible to others after publishing."

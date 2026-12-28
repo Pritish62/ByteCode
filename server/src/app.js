@@ -3,6 +3,7 @@ import cors from "cors";
 
 import { corsOptions } from "./config/cors.js";
 import { errorHandler } from "./middlewares/error-middleware.js";
+import aiRoutes from "./routes/ai.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import collectionRoutes from "./routes/collection.routes.js";
 import playlistRoutes from "./routes/playlist.routes.js";
@@ -23,6 +24,7 @@ app.use("/api", userRoutes);
 app.use("/api/problems", problemRoutes);
 app.use("/api/collection", collectionRoutes);
 app.use("/api/playlists", playlistRoutes);
+app.use("/api/ai", aiRoutes);
 
 app.use(errorHandler);
 

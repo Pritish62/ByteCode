@@ -15,7 +15,11 @@ export const errorHandler = (error, _req, res, next) => {
 
     return res.status(statusCode).json({
         success: false,
-        message: isServerError ? "Internal server error" : error.message,
+        // `expose` marks a 5xx message that was written to be shown to users.
+        message:
+            isServerError && !error.expose
+                ? "Internal server error"
+                : error.message,
         ...(error.code && { code: error.code }),
     });
 };

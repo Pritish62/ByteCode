@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 
 import {
   createExample,
-  createInitialForm,
   findErrors,
   toFormValues,
   toPayload,
+  toProblemData,
 } from "../../features/problems/problemForm.js";
 import { Button } from "../ui/button.jsx";
 import { Input } from "../ui/input.jsx";
@@ -35,11 +35,17 @@ function FieldError({ id, message }) {
   );
 }
 
-// The form for creating a problem, and for editing one when `problem` is given.
+// The form for creating and editing a problem. `initialValues` (a saved problem
+// or an AI draft) fills it, and fills it again whenever a different object is
+// passed, so keep that object in state rather than building it during render.
+// Don't pass the values from `onChange` back as `initialValues`: refilling on
+// every keystroke would trim spaces and drop new, empty examples while typing.
+// `onChange` receives the problem (toProblemData) whenever its content changes.
 // `onSubmit` receives the API payload and throws if saving fails;
 // `getErrorMessage` turns that error into the text shown by the submit button.
 function ProblemForm({
-  problem,
+  initialValues,
+  onChange,
   submitLabel,
   submittingLabel,
   visibilityHint,
@@ -47,12 +53,42 @@ function ProblemForm({
   onSubmit,
   onCancel,
 }) {
-  const [form, setForm] = useState(() =>
-    problem ? toFormValues(problem) : createInitialForm(),
-  );
+  const [form, setForm] = useState(() => toFormValues(initialValues));
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Fills an already mounted form when new values arrive, such as an AI draft.
+  useEffect(() => {
+    const next = toFormValues(initialValues);
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the form has to take over new values from its parent
+    setForm((current) => ({
+      ...next,
+      // A draft says nothing about visibility, so the user's choice stays.
+      ...(initialValues?.isPublic === undefined && {
+        visibility: current.visibility,
+      }),
+    }));
+    setErrors({});
+    setSubmitError("");
+  }, [initialValues]);
+
+  // Tells the parent about every change to the problem, wherever it came from:
+  // typing, a button or new initialValues. Changes that leave the problem the
+  // same, such as a trailing space, a new empty example or the visibility, are
+  // not reported.
+  const reportChange = useEffectEvent((problem) => onChange?.(problem));
+  const lastReported = useRef(null);
+
+  useEffect(() => {
+    const problem = toProblemData(form);
+    const key = JSON.stringify(problem);
+
+    if (key === lastReported.current) return;
+    lastReported.current = key;
+    reportChange(problem);
+  }, [form]);
 
   const updateField = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }));

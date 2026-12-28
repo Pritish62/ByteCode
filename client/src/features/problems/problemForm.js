@@ -2,6 +2,17 @@ import { addTags } from "./tags.js";
 
 // The data side of ProblemForm: its state, validation and API payload.
 
+// A problem with nothing filled in, in the shape the API and AI drafts use.
+export const EMPTY_PROBLEM = {
+  title: "",
+  description: "",
+  difficulty: "Easy",
+  tags: [],
+  topics: [],
+  constraints: [],
+  sampleTestCases: [],
+};
+
 let lastExampleId = 0;
 export const createExample = (testCase) => ({
   id: (lastExampleId += 1),
@@ -10,34 +21,26 @@ export const createExample = (testCase) => ({
   explanation: testCase?.explanation ?? "",
 });
 
-export const createInitialForm = () => ({
-  title: "",
-  description: "",
-  difficulty: "Easy",
-  visibility: "public",
-  tags: [],
-  tagDraft: "",
-  topics: [],
-  topicDraft: "",
-  constraints: "",
-  examples: [createExample()],
-});
+// The form state for a saved problem or a draft. Whatever it leaves out starts
+// empty, so with no argument this is a blank form.
+export const toFormValues = (initialValues) => {
+  const problem = { ...EMPTY_PROBLEM, ...initialValues };
 
-// The same state, filled from an existing problem.
-export const toFormValues = (problem) => ({
-  title: problem.title || "",
-  description: problem.description || "",
-  difficulty: problem.difficulty || "Easy",
-  visibility: (problem.isPublic ?? true) ? "public" : "private",
-  tags: problem.tags ?? [],
-  tagDraft: "",
-  topics: problem.topics ?? [],
-  topicDraft: "",
-  constraints: problem.constraints?.join("\n") ?? "",
-  examples: problem.sampleTestCases?.length
-    ? problem.sampleTestCases.map(createExample)
-    : [createExample()],
-});
+  return {
+    title: problem.title || "",
+    description: problem.description || "",
+    difficulty: problem.difficulty || "Easy",
+    visibility: (problem.isPublic ?? true) ? "public" : "private",
+    tags: problem.tags ?? [],
+    tagDraft: "",
+    topics: problem.topics ?? [],
+    topicDraft: "",
+    constraints: problem.constraints?.join("\n") ?? "",
+    examples: problem.sampleTestCases?.length
+      ? problem.sampleTestCases.map(createExample)
+      : [createExample()],
+  };
+};
 
 const isFilled = (example) =>
   Boolean(
@@ -76,7 +79,10 @@ export const findErrors = (form) => {
   return errors;
 };
 
-export const toPayload = (form) => ({
+// The problem itself, in the shape of EMPTY_PROBLEM: what ProblemForm reports
+// through onChange and what the AI reviews. Visibility is a setting, not part
+// of the problem, so it is left out.
+export const toProblemData = (form) => ({
   title: form.title.trim(),
   description: form.description.trim(),
   difficulty: form.difficulty,
@@ -91,5 +97,9 @@ export const toPayload = (form) => ({
     expectedOutput: example.expectedOutput.trim(),
     explanation: example.explanation.trim(),
   })),
+});
+
+export const toPayload = (form) => ({
+  ...toProblemData(form),
   isPublic: form.visibility === "public",
 });
