@@ -35,17 +35,28 @@ const editableProblemFields = {
     isPublished: z.boolean().optional(),
     status: z.enum(PROBLEM_STATUSES).optional(),
     aiGenerated: z.boolean().optional(),
+
 };
 
-export const createProblemSchema = z.object(editableProblemFields).strict();
+export const createProblemSchema = z.object(editableProblemFields)
+    .extend({
+        inputFormat: z.string().max(5000).optional().default(""),
+        outputFormat: z.string().max(5000).optional().default(""),
+    })
+    .strict();
 
 export const updateProblemSchema = z
     .object(editableProblemFields)
+    .extend({
+        inputFormat: z.string().max(5000).optional(),
+        outputFormat: z.string().max(5000).optional(),
+    })
     .partial()
     .strict()
     .refine((data) => Object.keys(data).length > 0, {
         message: "At least one problem field is required",
     });
+
 
 export const problemIdParamsSchema = z
     .object({

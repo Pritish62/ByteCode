@@ -47,6 +47,20 @@ const problemSchema = new mongoose.Schema(
       required: true,
     },
 
+    // How the input is given and the output is expected, for the whole problem.
+    // Not trimmed, so line breaks and indentation stay as written.
+    inputFormat: {
+      type: String,
+      default: "",
+      maxlength: 5000,
+    },
+
+    outputFormat: {
+      type: String,
+      default: "",
+      maxlength: 5000,
+    },
+
     difficulty: {
       type: String,
       enum: PROBLEM_DIFFICULTIES,
@@ -113,6 +127,18 @@ const problemSchema = new mongoose.Schema(
 
 problemSchema.index({ difficulty: 1, createdAt: -1 });
 problemSchema.index({ topics: 1 });
+
+// The problem's hidden test suite: ProblemTestSuite.problemId points here, and
+// its unique index allows one suite per problem. It is only loaded on request
+// with populate("testSuite"), and toJSON leaves virtuals out, so hidden tests
+// can't end up in API responses by accident. The model is named as a string
+// because problem-test-suite.model.js imports this file.
+problemSchema.virtual("testSuite", {
+  ref: "ProblemTestSuite",
+  localField: "_id",
+  foreignField: "problemId",
+  justOne: true,
+});
 
 const Problem = mongoose.models.Problem || mongoose.model("Problem", problemSchema);
 

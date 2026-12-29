@@ -1,0 +1,2 @@
+export const MAX_HIDDEN_TEST_CASES = 100;
+export const MAX_TEST_CASE_LENGTH = 20_000;
